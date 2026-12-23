@@ -180,7 +180,6 @@
               : "";
             const hasRowTotal = e.total !== null && e.total !== undefined && e.total !== "";
             const totalValue = hasRowTotal ? parseNum(e.total) : parseNum(e.payment);
-            const totalClass = totalValue < 0 ? "amount-withdrawal" : "amount-deposit";
             const totalText = hasRowTotal
               ? `${totalValue < 0 ? "-" : ""}${Math.abs(totalValue).toLocaleString("ja-JP")} 円`
               : `-${yen(e.payment)}`;
@@ -194,7 +193,7 @@
                     支払: ${yen(e.payment)} / 回収想定: ${yen(e.unitPrice)} × ${parseNum(e.headcount)}人 = ${yen(e.expectedCollection)}（${subText}${escapeHtml(balText)}）
                   </div>
                 </td>
-                <td class="text-end amount-num ${totalClass}">${escapeHtml(totalText)}</td>
+                <td class="text-end amount-num">${escapeHtml(totalText)}</td>
               </tr>
             `;
           }).join("")
