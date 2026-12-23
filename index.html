@@ -49,6 +49,8 @@
     .amount-minus { color: #b91c1c; }
     .date-col { white-space: nowrap; color: #6b7280; font-variant-numeric: tabular-nums; }
     .sub-note { font-size: 0.75rem; color: #6b7280; }
+    .amount-deposit { color: #0f766e;　}
+    .amount-withdrawal { color: #b91c1c;　}
   </style>
 </head>
 <body>
@@ -121,12 +123,26 @@
         tbody.innerHTML = '<tr><td class="text-muted small">明細データはありません</td></tr>';
         return;
       }
+
       tbody.innerHTML = transactions.map((tx) => {
-        const amt = Number(tx.amount || 0);
-        const isPlus = amt >= 0;
+        const deposit = Number(tx.deposit || 0);
+        const withdrawal = Number(tx.withdrawal || 0);
+        const rawAmount = Number(tx.amount || 0);
+
+        const isDeposit = deposit > 0 || (withdrawal === 0 && rawAmount >= 0);
+        const displayAmount = deposit > 0
+          ? deposit
+          : withdrawal > 0
+            ? withdrawal
+            : Math.abs(rawAmount);
+
+        const sign = isDeposit ? "+" : "-";
+        const amountClass = isDeposit ? "amount-deposit" : "amount-withdrawal";
+
         const balNote = tx.balance !== null && tx.balance !== undefined
           ? `<div class="sub-note">残高 ${escapeHtml(yen(tx.balance))}</div>`
           : "";
+
         return `
           <tr>
             <td class="date-col">${escapeHtml(tx.date)}</td>
@@ -134,14 +150,13 @@
               <div class="fw-semibold">${escapeHtml(tx.description)}</div>
               ${balNote}
             </td>
-            <td class="text-end amount-num ${isPlus ? "amount-plus" : "amount-minus"}">
-              ${isPlus ? "+" : "-"}${Math.abs(amt).toLocaleString("ja-JP")} 円
+            <td class="text-end amount-num ${amountClass}">
+              ${sign}${displayAmount.toLocaleString("ja-JP")} 円
             </td>
           </tr>
         `;
       }).join("");
     }
-
     function renderExpenses(data) {
       const pane = document.getElementById("nav-profile");
       const expenses = Array.isArray(data.expenses) ? data.expenses : [];
