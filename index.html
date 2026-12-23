@@ -152,6 +152,74 @@
     const LIFF_ID = '2013155383-OIEfAOOc';
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec';
 
+    const setStatus = (msg) => {
+      const el = document.getElementById('liffStatus');
+      if (el) el.textContent = msg;
+    };
+
+    const withTimeout = (promise, ms, label) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} タイムアウト (${ms}ms)`)), ms)),
+    ]);
+
+    async function initAndLoad() {
+      try {
+        if (typeof liff === 'undefined') {
+          throw new Error('LIFF SDK が読み込めませんでした');
+        }
+
+        setStatus('LIFF初期化中...');
+        await withTimeout(liff.init({ liffId: LIFF_ID }), 10000, 'liff.init');
+
+        if (!liff.isLoggedIn()) {
+          setStatus('LINEログインへ移動中...');
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+
+        setStatus('トークン取得中...');
+        const idToken = liff.getIDToken();
+        if (!idToken) {
+          throw new Error('idToken が取得できません（OpenID Connect設定を確認）');
+        }
+
+        setStatus('データ取得中...');
+        const res = await withTimeout(
+          fetch(`${GAS_WEBAPP_URL}?idToken=${encodeURIComponent(idToken)}`, { cache: 'no-store' }),
+          15000,
+          'GAS fetch'
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        if (!data.ok) {
+          setStatus('閲覧権限なし');
+          document.querySelector('#nav-home').innerHTML =
+            `<div class="text-danger small">閲覧権限がありません（${data.error || ''}${data.detail ? ` / ${data.detail}` : ''}）</div>`;
+          document.querySelector('#nav-profile').innerHTML =
+            `<div class="text-danger small">管理者シートに登録されたアカウントで開いてください。</div>`;
+          return;
+        }
+
+        setStatus(`管理者: ${data.adminName}`);
+        renderSummary(data);
+        renderTransactions(data.transactions);
+        renderExpenses(data);
+      } catch (err) {
+        console.error(err);
+        const msg = err && err.message ? err.message : String(err);
+        setStatus(`停止: ${msg}`);
+        document.querySelector('#nav-home').innerHTML =
+          `<div class="text-danger small text-break">初期化/取得エラー: ${msg}</div>`;
+      }
+    }
+
+    initAndLoad();
+  </script>
+  <!-- <script>
+    const LIFF_ID = '2013155383-OIEfAOOc';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec';
+
     const yen = (n) => `${Number(n || 0).toLocaleString('ja-JP')} 円`;
     const escapeHtml = (str) => String(str ?? '')
       .replaceAll('&', '&amp;')
@@ -323,6 +391,6 @@
     }
 
     initAndLoad();
-  </script>
+  </script> -->
 </body>
 </html>
