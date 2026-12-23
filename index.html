@@ -205,19 +205,18 @@
     function renderExpenses(data) {
       const pane = document.getElementById('nav-profile');
       const expenses = Array.isArray(data.expenses) ? data.expenses : [];
-
+    
       const rowsHtml = expenses.length
         ? expenses.map((e) => {
-            const balText = e.balance !== null && e.balance !== undefined
-              ? ` / 残高 ${yen(e.balance)}`
-              : '';
+            const subText = `小計 ${yen(e.subtotal)}`;
+            const balText = e.balance !== null && e.balance !== undefined ? ` / 残高 ${yen(e.balance)}` : '';
             return `
               <tr>
                 <td class="date-col">${escapeHtml(e.no ?? '')}</td>
                 <td class="text-break small">
                   <div class="fw-semibold">${escapeHtml(e.title)}</div>
                   <div class="sub-note">
-                    回収想定: ${yen(e.unitPrice)} × ${Number(e.headcount || 0)}人 = ${yen(e.expectedCollection)}${escapeHtml(balText)}
+                    回収想定: ${yen(e.unitPrice)} × ${Number(e.headcount || 0)}人 = ${yen(e.expectedCollection)}（${subText}${escapeHtml(balText)}）
                   </div>
                 </td>
                 <td class="text-end amount-num amount-minus">-${yen(e.payment)}</td>
@@ -225,6 +224,34 @@
             `;
           }).join('')
         : '<tr><td class="text-muted small">経費データはありません</td></tr>';
+    
+      const sourceLabel = data.hasExpenseBalanceColumn
+        ? '経費一覧の最新残高を反映'
+        : '口座残高 + 回収予定 - 経費合計で算出';
+    
+      pane.innerHTML = `
+        <div class="text-muted small mb-1">清算後使用可能金額</div>
+        <div class="fs-3 fw-bold amount-num mb-1">${yen(data.availableAfterSettlement)}</div>
+        <div class="sub-note mb-3">${escapeHtml(sourceLabel)}</div>
+        <div class="small text-muted border-top pt-2 mb-3">
+          <div class="d-flex justify-content-between">
+            <span>口座残高</span>
+            <span class="amount-num">${yen(data.balance)}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>回収予定合計（単価×人数）</span>
+            <span class="amount-num amount-plus">+${yen(data.totalExpectedCollection)}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span>経費合計（シート合計/支払）</span>
+            <span class="amount-num amount-minus">-${yen(data.expenseTotal)}</span>
+          </div>
+        </div>
+        <table class="table table-hover align-middle mb-0">
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
 
       const sourceLabel = data.hasExpenseBalanceColumn
         ? '経費一覧の最新残高を反映'
