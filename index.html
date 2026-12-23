@@ -45,12 +45,16 @@
       color: #fff;
     }
     .amount-num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
-    .amount-plus { color: #0f766e; }
-    .amount-minus { color: #b91c1c; }
+    #nav-home .amount-deposit,
+    #nav-profile .amount-deposit {
+      color: #0f766e !important;
+    }
+    #nav-home .amount-withdrawal,
+    #nav-profile .amount-withdrawal {
+      color: #b91c1c !important;
+    }
     .date-col { white-space: nowrap; color: #6b7280; font-variant-numeric: tabular-nums; }
     .sub-note { font-size: 0.75rem; color: #6b7280; }
-    .amount-deposit { color: #0f766e;　}
-    .amount-withdrawal { color: #b91c1c;　}
   </style>
 </head>
 <body>
@@ -99,6 +103,12 @@
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec";
 
     const yen = (n) => `${Number(n || 0).toLocaleString("ja-JP")} 円`;
+    const parseNum = (val) => {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? "").replace(/[¥円,\s]/g, "");
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    };
     const escapeHtml = (str) => String(str ?? "")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -125,9 +135,9 @@
       }
 
       tbody.innerHTML = transactions.map((tx) => {
-        const deposit = Number(tx.deposit || 0);
-        const withdrawal = Number(tx.withdrawal || 0);
-        const rawAmount = Number(tx.amount || 0);
+        const deposit = parseNum(tx.deposit);
+        const withdrawal = parseNum(tx.withdrawal);
+        const rawAmount = parseNum(tx.amount);
 
         const isDeposit = deposit > 0 || (withdrawal === 0 && rawAmount >= 0);
         const displayAmount = deposit > 0
@@ -139,8 +149,8 @@
         const sign = isDeposit ? "+" : "-";
         const amountClass = isDeposit ? "amount-deposit" : "amount-withdrawal";
 
-        const balNote = tx.balance !== null && tx.balance !== undefined
-          ? `<div class="sub-note">残高 ${escapeHtml(yen(tx.balance))}</div>`
+        const balNote = tx.balance !== null && tx.balance !== undefined && tx.balance !== ""
+          ? `<div class="sub-note">残高 ${escapeHtml(yen(parseNum(tx.balance)))}</div>`
           : "";
 
         return `
@@ -157,6 +167,7 @@
         `;
       }).join("");
     }
+
     function renderExpenses(data) {
       const pane = document.getElementById("nav-profile");
       const expenses = Array.isArray(data.expenses) ? data.expenses : [];
@@ -164,11 +175,11 @@
       const rowsHtml = expenses.length
         ? expenses.map((e) => {
             const subText = `小計 ${yen(e.subtotal)}`;
-            const balText = e.balance !== null && e.balance !== undefined
+            const balText = e.balance !== null && e.balance !== undefined && e.balance !== ""
               ? ` / 残高 ${yen(e.balance)}`
               : "";
             const hasRowTotal = e.total !== null && e.total !== undefined && e.total !== "";
-            const totalValue = hasRowTotal ? Number(e.total) : Number(e.payment || 0);
+            const totalValue = hasRowTotal ? parseNum(e.total) : parseNum(e.payment);
             const totalClass = totalValue < 0 ? "amount-withdrawal" : "amount-deposit";
             const totalText = hasRowTotal
               ? `${totalValue < 0 ? "-" : ""}${Math.abs(totalValue).toLocaleString("ja-JP")} 円`
@@ -180,7 +191,7 @@
                 <td class="text-break small">
                   <div class="fw-semibold">${escapeHtml(e.title)}</div>
                   <div class="sub-note">
-                    支払: ${yen(e.payment)} / 回収想定: ${yen(e.unitPrice)} × ${Number(e.headcount || 0)}人 = ${yen(e.expectedCollection)}（${subText}${escapeHtml(balText)}）
+                    支払: ${yen(e.payment)} / 回収想定: ${yen(e.unitPrice)} × ${parseNum(e.headcount)}人 = ${yen(e.expectedCollection)}（${subText}${escapeHtml(balText)}）
                   </div>
                 </td>
                 <td class="text-end amount-num ${totalClass}">${escapeHtml(totalText)}</td>
