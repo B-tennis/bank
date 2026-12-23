@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>B類テニス部</title>
+  <title>B類テニス部 - 銀行口座</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -17,13 +17,8 @@
     crossorigin="anonymous"
   ></script>
   <style>
-    body {
-      background-color: #f4f6f9;
-      color: #1f2937;
-    }
-    .app-container {
-      max-width: 520px;
-    }
+    body { background-color: #f4f6f9; color: #1f2937; }
+    .app-container { max-width: 520px; }
     .summary-card {
       background: linear-gradient(135deg, #0f3d73 0%, #1d63b8 100%);
       color: #fff;
@@ -35,10 +30,7 @@
       border: 1px solid #e5e7eb;
       border-radius: 14px;
     }
-    .nav-tabs {
-      border-bottom: 0;
-      gap: 6px;
-    }
+    .nav-tabs { border-bottom: 0; gap: 6px; }
     .nav-tabs .nav-link {
       border: 1px solid #dbe2ea;
       border-radius: 10px;
@@ -52,26 +44,11 @@
       border-color: #0f3d73;
       color: #fff;
     }
-    .amount-num {
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .amount-plus {
-      color: #0f766e;
-    }
-    .amount-minus {
-      color: #b91c1c;
-    }
-    .date-col {
-      white-space: nowrap;
-      color: #6b7280;
-      font-variant-numeric: tabular-nums;
-    }
-    .sub-note {
-      font-size: 0.75rem;
-      color: #6b7280;
-    }
+    .amount-num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    .amount-plus { color: #0f766e; }
+    .amount-minus { color: #b91c1c; }
+    .date-col { white-space: nowrap; color: #6b7280; font-variant-numeric: tabular-nums; }
+    .sub-note { font-size: 0.75rem; color: #6b7280; }
   </style>
 </head>
 <body>
@@ -94,169 +71,62 @@
 
     <nav class="mb-3">
       <div class="nav nav-tabs nav-justified" id="nav-tab" role="tablist">
-        <button
-          class="nav-link active"
-          id="nav-home-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#nav-home"
-          type="button"
-          role="tab"
-          aria-controls="nav-home"
-          aria-selected="true"
-        >
+        <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab">
           入出金明細
         </button>
-        <button
-          class="nav-link"
-          id="nav-profile-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#nav-profile"
-          type="button"
-          role="tab"
-          aria-controls="nav-profile"
-          aria-selected="false"
-        >
+        <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab">
           経費
         </button>
       </div>
     </nav>
 
     <div class="tab-content" id="nav-tabContent">
-      <div
-        class="tab-pane fade show active surface-card shadow-sm p-2 p-sm-3"
-        id="nav-home"
-        role="tabpanel"
-        aria-labelledby="nav-home-tab"
-        tabindex="0"
-      >
+      <div class="tab-pane fade show active surface-card shadow-sm p-2 p-sm-3" id="nav-home" role="tabpanel">
         <table class="table table-hover align-middle mb-0">
-          <tbody>
-            <tr><td class="text-muted small">読み込み中...</td></tr>
-          </tbody>
+          <tbody><tr><td class="text-muted small">読み込み中...</td></tr></tbody>
         </table>
       </div>
-
-      <div
-        class="tab-pane fade surface-card shadow-sm p-3 p-sm-4"
-        id="nav-profile"
-        role="tabpanel"
-        aria-labelledby="nav-profile-tab"
-        tabindex="0"
-      >
+      <div class="tab-pane fade surface-card shadow-sm p-3 p-sm-4" id="nav-profile" role="tabpanel">
         <div class="text-muted small">読み込み中...</div>
       </div>
     </div>
   </div>
 
   <script>
-    const LIFF_ID = '2013155383-OIEfAOOc';
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec';
+    const LIFF_ID = "2013155383-OIEfAOOc";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec";
 
-    const setStatus = (msg) => {
-      const el = document.getElementById('liffStatus');
-      if (el) el.textContent = msg;
-    };
-
-    const withTimeout = (promise, ms, label) => Promise.race([
-      promise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} タイムアウト (${ms}ms)`)), ms)),
-    ]);
-
-    async function initAndLoad() {
-      try {
-        if (typeof liff === 'undefined') {
-          throw new Error('LIFF SDK が読み込めませんでした');
-        }
-
-        setStatus('LIFF初期化中...');
-        await withTimeout(liff.init({ liffId: LIFF_ID }), 10000, 'liff.init');
-
-        if (!liff.isLoggedIn()) {
-          setStatus('LINEログインへ移動中...');
-          liff.login({ redirectUri: window.location.href });
-          return;
-        }
-
-        setStatus('トークン取得中...');
-        const idToken = liff.getIDToken();
-        if (!idToken) {
-          throw new Error('idToken が取得できません（OpenID Connect設定を確認）');
-        }
-
-        setStatus('データ取得中...');
-        const res = await withTimeout(
-          fetch(`${GAS_WEBAPP_URL}?idToken=${encodeURIComponent(idToken)}`, { cache: 'no-store' }),
-          15000,
-          'GAS fetch'
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
-        if (!data.ok) {
-          setStatus('閲覧権限なし');
-          document.querySelector('#nav-home').innerHTML =
-            `<div class="text-danger small">閲覧権限がありません（${data.error || ''}${data.detail ? ` / ${data.detail}` : ''}）</div>`;
-          document.querySelector('#nav-profile').innerHTML =
-            `<div class="text-danger small">管理者シートに登録されたアカウントで開いてください。</div>`;
-          return;
-        }
-
-        setStatus(`管理者: ${data.adminName}`);
-        renderSummary(data);
-        renderTransactions(data.transactions);
-        renderExpenses(data);
-      } catch (err) {
-        console.error(err);
-        const msg = err && err.message ? err.message : String(err);
-        setStatus(`停止: ${msg}`);
-        document.querySelector('#nav-home').innerHTML =
-          `<div class="text-danger small text-break">初期化/取得エラー: ${msg}</div>`;
-      }
-    }
-
-    initAndLoad();
-  </script>
-  <!-- <script>
-    const LIFF_ID = '2013155383-OIEfAOOc';
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz-Vf3qOCGpbl8uv2qxUPgSKTXKruY2RJhfZ7oB642jtz5Ub-v7mS0enkis3ayS4Zw/exec';
-
-    const yen = (n) => `${Number(n || 0).toLocaleString('ja-JP')} 円`;
-    const escapeHtml = (str) => String(str ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
+    const yen = (n) => `${Number(n || 0).toLocaleString("ja-JP")} 円`;
+    const escapeHtml = (str) => String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
 
     function renderSummary(data) {
       const info = data.bankInfo || {};
-      const branchText = [info.bankName, info.branchName].filter(Boolean).join(' ') || data.branch || '';
-      const accountText = [
-        info.branchCode ? `店番 ${info.branchCode}` : '',
-        info.accountNumber ? `普通 ${info.accountNumber}` : '',
-      ].filter(Boolean).join(' / ') || data.account || '';
-
-      document.getElementById('branch').textContent = branchText;
-      document.getElementById('account').textContent = accountText;
-      document.getElementById('balance').textContent = yen(data.balance);
+      document.getElementById("branch").textContent =
+        [info.bankName, info.branchName].filter(Boolean).join(" ") || "-";
+      document.getElementById("account").textContent = [
+        info.branchCode ? `店番 ${info.branchCode}` : "",
+        info.accountNumber ? `普通 ${info.accountNumber}` : "",
+      ].filter(Boolean).join(" / ") || "-";
+      document.getElementById("balance").textContent = yen(data.balance);
     }
 
     function renderTransactions(transactions) {
-      const tbody = document.querySelector('#nav-home tbody');
+      const tbody = document.querySelector("#nav-home tbody");
       if (!Array.isArray(transactions) || transactions.length === 0) {
         tbody.innerHTML = '<tr><td class="text-muted small">明細データはありません</td></tr>';
         return;
       }
-
       tbody.innerHTML = transactions.map((tx) => {
         const amt = Number(tx.amount || 0);
         const isPlus = amt >= 0;
-        const sign = isPlus ? '+' : '-';
-        const cls = isPlus ? 'amount-plus' : 'amount-minus';
         const balNote = tx.balance !== null && tx.balance !== undefined
           ? `<div class="sub-note">残高 ${escapeHtml(yen(tx.balance))}</div>`
-          : '';
-
+          : "";
         return `
           <tr>
             <td class="date-col">${escapeHtml(tx.date)}</td>
@@ -264,118 +134,69 @@
               <div class="fw-semibold">${escapeHtml(tx.description)}</div>
               ${balNote}
             </td>
-            <td class="text-end amount-num ${cls}">${sign}${Math.abs(amt).toLocaleString('ja-JP')} 円</td>
+            <td class="text-end amount-num ${isPlus ? "amount-plus" : "amount-minus"}">
+              ${isPlus ? "+" : "-"}${Math.abs(amt).toLocaleString("ja-JP")} 円
+            </td>
           </tr>
         `;
-      }).join('');
+      }).join("");
     }
 
     function renderExpenses(data) {
-      const pane = document.getElementById('nav-profile');
+      const pane = document.getElementById("nav-profile");
       const expenses = Array.isArray(data.expenses) ? data.expenses : [];
-    
       const rowsHtml = expenses.length
         ? expenses.map((e) => {
-            const subText = `小計 ${yen(e.subtotal)}`;
-            const balText = e.balance !== null && e.balance !== undefined ? ` / 残高 ${yen(e.balance)}` : '';
+            const balText = e.balance !== null && e.balance !== undefined ? ` / 残高 ${yen(e.balance)}` : "";
             return `
               <tr>
-                <td class="date-col">${escapeHtml(e.no ?? '')}</td>
+                <td class="date-col">${escapeHtml(e.no ?? "")}</td>
                 <td class="text-break small">
                   <div class="fw-semibold">${escapeHtml(e.title)}</div>
                   <div class="sub-note">
-                    回収想定: ${yen(e.unitPrice)} × ${Number(e.headcount || 0)}人 = ${yen(e.expectedCollection)}（${subText}${escapeHtml(balText)}）
+                    回収想定: ${yen(e.unitPrice)} × ${Number(e.headcount || 0)}人 = ${yen(e.expectedCollection)}（小計 ${yen(e.subtotal)}${escapeHtml(balText)}）
                   </div>
                 </td>
                 <td class="text-end amount-num amount-minus">-${yen(e.payment)}</td>
               </tr>
             `;
-          }).join('')
+          }).join("")
         : '<tr><td class="text-muted small">経費データはありません</td></tr>';
-    
-      const sourceLabel = data.hasExpenseBalanceColumn
-        ? '経費一覧の最新残高を反映'
-        : '口座残高 + 回収予定 - 経費合計で算出';
-    
-      pane.innerHTML = `
-        <div class="text-muted small mb-1">清算後使用可能金額</div>
-        <div class="fs-3 fw-bold amount-num mb-1">${yen(data.availableAfterSettlement)}</div>
-        <div class="sub-note mb-3">${escapeHtml(sourceLabel)}</div>
-        <div class="small text-muted border-top pt-2 mb-3">
-          <div class="d-flex justify-content-between">
-            <span>口座残高</span>
-            <span class="amount-num">${yen(data.balance)}</span>
-          </div>
-          <div class="d-flex justify-content-between">
-            <span>回収予定合計（単価×人数）</span>
-            <span class="amount-num amount-plus">+${yen(data.totalExpectedCollection)}</span>
-          </div>
-          <div class="d-flex justify-content-between">
-            <span>経費合計（シート合計/支払）</span>
-            <span class="amount-num amount-minus">-${yen(data.expenseTotal)}</span>
-          </div>
-        </div>
-        <table class="table table-hover align-middle mb-0">
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-    }
-
-      const sourceLabel = data.hasExpenseBalanceColumn
-        ? '経費一覧の最新残高を反映'
-        : '口座残高 + 回収予定 - 支払金額で算出';
 
       pane.innerHTML = `
         <div class="text-muted small mb-1">清算後使用可能金額</div>
         <div class="fs-3 fw-bold amount-num mb-1">${yen(data.availableAfterSettlement)}</div>
-        <div class="sub-note mb-3">${escapeHtml(sourceLabel)}</div>
+        <div class="sub-note mb-3">${data.hasExpenseBalanceColumn ? "経費一覧の最新残高を反映" : "口座残高 + 回収予定 - 経費合計で算出"}</div>
         <div class="small text-muted border-top pt-2 mb-3">
-          <div class="d-flex justify-content-between">
-            <span>口座残高</span>
-            <span class="amount-num">${yen(data.balance)}</span>
-          </div>
-          <div class="d-flex justify-content-between">
-            <span>回収予定合計（単価×人数）</span>
-            <span class="amount-num amount-plus">+${yen(data.totalExpectedCollection)}</span>
-          </div>
-          <div class="d-flex justify-content-between">
-            <span>支払金額合計</span>
-            <span class="amount-num amount-minus">-${yen(data.totalPayment)}</span>
-          </div>
+          <div class="d-flex justify-content-between"><span>口座残高</span><span class="amount-num">${yen(data.balance)}</span></div>
+          <div class="d-flex justify-content-between"><span>回収予定合計（単価×人数）</span><span class="amount-num amount-plus">+${yen(data.totalExpectedCollection)}</span></div>
+          <div class="d-flex justify-content-between"><span>経費合計</span><span class="amount-num amount-minus">-${yen(data.expenseTotal)}</span></div>
         </div>
-        <table class="table table-hover align-middle mb-0">
-          <tbody>${rowsHtml}</tbody>
-        </table>
+        <table class="table table-hover align-middle mb-0"><tbody>${rowsHtml}</tbody></table>
       `;
     }
 
     async function initAndLoad() {
-      const statusEl = document.getElementById('liffStatus');
+      const statusEl = document.getElementById("liffStatus");
       try {
         await liff.init({ liffId: LIFF_ID });
-
         if (!liff.isLoggedIn()) {
-          statusEl.textContent = 'LINEログインへ移動中...';
-          liff.login();
+          statusEl.textContent = "LINEログインへ移動中...";
+          liff.login({ redirectUri: window.location.href });
           return;
         }
 
-        const idToken = liff.getIDToken();
-        if (!idToken) {
-          throw new Error('idToken が取得できません');
-        }
-
-        const res = await fetch(`${GAS_WEBAPP_URL}?idToken=${encodeURIComponent(idToken)}`, {
-          cache: 'no-store',
-        });
+        const profile = await liff.getProfile();
+        const url = `${GAS_WEBAPP_URL}?userId=${encodeURIComponent(profile.userId)}`;
+        const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
         if (!data.ok) {
-          statusEl.textContent = '閲覧権限なし';
-          document.querySelector('#nav-home').innerHTML =
-            `<div class="text-danger small">閲覧権限がありません（${escapeHtml(data.error || '')}）</div>`;
-          document.querySelector('#nav-profile').innerHTML =
+          statusEl.textContent = "閲覧権限なし";
+          document.querySelector("#nav-home").innerHTML =
+            `<div class="text-danger small">閲覧権限がありません（${escapeHtml(data.error || "")} / ${escapeHtml(data.detail || "")}）</div>`;
+          document.querySelector("#nav-profile").innerHTML =
             `<div class="text-danger small">管理者シートに登録されたアカウントで開いてください。</div>`;
           return;
         }
@@ -386,11 +207,11 @@
         renderExpenses(data);
       } catch (err) {
         console.error(err);
-        statusEl.textContent = '認証または取得エラー';
+        statusEl.textContent = `エラー: ${err.message || err}`;
       }
     }
 
     initAndLoad();
-  </script> -->
+  </script>
 </body>
 </html>
